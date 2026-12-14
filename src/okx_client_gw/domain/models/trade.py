@@ -1,6 +1,6 @@
 """Trade domain model."""
 
-from datetime import datetime
+from datetime import UTC, datetime
 from decimal import Decimal
 
 from pydantic import BaseModel, Field
@@ -47,7 +47,7 @@ class Trade(BaseModel):
             px=Decimal(data["px"]),
             sz=Decimal(data["sz"]),
             side=TradeSide(data["side"]),
-            ts=datetime.fromtimestamp(int(data["ts"]) / 1000),
+            ts=datetime.fromtimestamp(int(data["ts"]) / 1000, tz=UTC),
         )
 
     @property

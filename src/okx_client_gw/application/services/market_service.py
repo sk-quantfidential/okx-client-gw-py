@@ -18,6 +18,7 @@ from okx_client_gw.application.commands.market_commands import (
     GetTickersCommand,
     GetTradesCommand,
 )
+from okx_client_gw.core.time import as_utc
 from okx_client_gw.domain.enums import Bar, InstType
 from okx_client_gw.domain.models.candle import Candle
 from okx_client_gw.domain.models.orderbook import OrderBook
@@ -183,6 +184,7 @@ class MarketDataService:
         Yields:
             Candle objects (newest first due to OKX API ordering)
         """
+        start_date, end_date = as_utc(start_date), as_utc(end_date)
         before = end_date
         seen_timestamps: set[datetime] = set()
 
@@ -241,6 +243,7 @@ class MarketDataService:
         Yields:
             Candle objects (newest first)
         """
+        start_date, end_date = as_utc(start_date), as_utc(end_date)
         before = end_date
         seen_timestamps: set[datetime] = set()
 

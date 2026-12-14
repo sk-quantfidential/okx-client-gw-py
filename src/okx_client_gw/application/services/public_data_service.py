@@ -18,6 +18,7 @@ from okx_client_gw.application.commands.public_commands import (
     GetFundingRateCommand,
     GetFundingRateHistoryCommand,
 )
+from okx_client_gw.core.time import as_utc
 
 if TYPE_CHECKING:
     from okx_client_gw.ports.http_client import OkxHttpClientProtocol
@@ -140,8 +141,8 @@ class PublicDataService:
         """
         cmd = GetFundingRateHistoryCommand(
             inst_id,
-            before=end_date,
-            after=start_date,
+            before=as_utc(end_date),
+            after=as_utc(start_date),
             limit=limit,
         )
         return await cmd.invoke(self._client)
