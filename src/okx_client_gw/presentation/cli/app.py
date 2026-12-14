@@ -21,6 +21,7 @@ from okx_client_gw.application.services import (
     MarketDataService,
     StreamingService,
 )
+from okx_client_gw.core.time import as_utc
 from okx_client_gw.domain.enums import Bar, InstType
 
 app = typer.Typer(
@@ -52,8 +53,8 @@ def candles(
         console.print(f"[red]Error: {e}[/red]")
         raise typer.Exit(1) from e
 
-    start_date = datetime.fromisoformat(start) if start else None
-    end_date = datetime.fromisoformat(end) if end else None
+    start_date = as_utc(datetime.fromisoformat(start)) if start else None
+    end_date = as_utc(datetime.fromisoformat(end)) if end else None
 
     async def fetch_candles():
         async with OkxHttpClient() as client:

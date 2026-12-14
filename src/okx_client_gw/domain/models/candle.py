@@ -1,6 +1,6 @@
 """Candle (OHLCV) domain model."""
 
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 
 from pydantic import BaseModel, Field
@@ -52,7 +52,7 @@ class Candle(BaseModel):
             Candle instance.
         """
         return cls(
-            timestamp=datetime.fromtimestamp(int(data[0]) / 1000),
+            timestamp=datetime.fromtimestamp(int(data[0]) / 1000, tz=UTC),
             time_delta=time_delta,
             open=Decimal(data[1]),
             high=Decimal(data[2]),

@@ -1,6 +1,6 @@
 """Instrument domain model."""
 
-from datetime import datetime
+from datetime import UTC, datetime
 from decimal import Decimal
 
 from pydantic import BaseModel, Field
@@ -79,7 +79,7 @@ class Instrument(BaseModel):
             return Decimal(value) if value else Decimal(default)
 
         def parse_timestamp(value: str | None) -> datetime | None:
-            return datetime.fromtimestamp(int(value) / 1000) if value else None
+            return datetime.fromtimestamp(int(value) / 1000, tz=UTC) if value else None
 
         return cls(
             inst_type=InstType(data["instType"]),

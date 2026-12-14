@@ -1,6 +1,6 @@
 """Order book domain models."""
 
-from datetime import datetime
+from datetime import UTC, datetime
 from decimal import Decimal
 
 from pydantic import BaseModel, Field
@@ -99,7 +99,7 @@ class OrderBook(BaseModel):
             inst_id=resolved_inst_id,
             bids=[OrderBookLevel.from_okx_array(b) for b in data.get("bids", [])],
             asks=[OrderBookLevel.from_okx_array(a) for a in data.get("asks", [])],
-            ts=datetime.fromtimestamp(int(data["ts"]) / 1000),
+            ts=datetime.fromtimestamp(int(data["ts"]) / 1000, tz=UTC),
             action=OrderBookAction(data.get("action", "snapshot")),
             checksum=int(data["checksum"]) if data.get("checksum") else None,
             prev_seq_id=int(data["prevSeqId"]) if data.get("prevSeqId") else None,

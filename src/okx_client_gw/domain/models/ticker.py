@@ -1,6 +1,6 @@
 """Ticker domain model."""
 
-from datetime import datetime
+from datetime import UTC, datetime
 from decimal import Decimal
 
 from pydantic import BaseModel, Field
@@ -75,7 +75,7 @@ class Ticker(BaseModel):
             low_24h=Decimal(data["low24h"]),
             vol_ccy_24h=Decimal(data["volCcy24h"]),
             vol_24h=Decimal(data["vol24h"]),
-            ts=datetime.fromtimestamp(int(data["ts"]) / 1000),
+            ts=datetime.fromtimestamp(int(data["ts"]) / 1000, tz=UTC),
             sod_utc0=Decimal(data["sodUtc0"]) if data.get("sodUtc0") else None,
             sod_utc8=Decimal(data["sodUtc8"]) if data.get("sodUtc8") else None,
         )
