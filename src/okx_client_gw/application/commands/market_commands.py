@@ -9,7 +9,7 @@ from __future__ import annotations
 from datetime import datetime, timedelta
 from typing import TYPE_CHECKING
 
-from okx_client_gw.application.commands.base import OkxQueryCommand
+from okx_client_gw.application.commands.base import OkxQueryCommand, time_range
 from okx_client_gw.core.exceptions import OkxValidationError
 from okx_client_gw.domain.enums import Bar, InstType
 from okx_client_gw.domain.models.candle import Candle
@@ -127,8 +127,8 @@ class GetCandlesCommand(OkxQueryCommand[list[Candle]]):
         Args:
             inst_id: Instrument ID (e.g., "BTC-USDT")
             bar: Candlestick granularity (default: 1H)
-            before: Return candles before this time (pagination)
-            after: Return candles after this time (filter)
+            before: Return candles before this time (exclusive)
+            after: Return candles from this time (inclusive)
             limit: Number of candles to return (max 300)
 
         Raises:
@@ -162,12 +162,7 @@ class GetCandlesCommand(OkxQueryCommand[list[Candle]]):
             "limit": str(self._limit),
         }
 
-        if self._before:
-            # OKX expects millisecond timestamps
-            params["before"] = str(int(self._before.timestamp() * 1000))
-
-        if self._after:
-            params["after"] = str(int(self._after.timestamp() * 1000))
+        params |= time_range(before=self._before, after=self._after)
 
         data = await client.get_data("/api/v5/market/candles", params=params)
         time_delta = timedelta(seconds=self._bar.seconds)
@@ -199,8 +194,8 @@ class GetHistoryCandlesCommand(OkxQueryCommand[list[Candle]]):
         Args:
             inst_id: Instrument ID
             bar: Candlestick granularity
-            before: Return candles before this time
-            after: Return candles after this time
+            before: Return candles before this time (exclusive)
+            after: Return candles from this time (inclusive)
             limit: Number of candles (max 100 for history endpoint)
         """
         if limit < 1 or limit > self.MAX_LIMIT:
@@ -231,11 +226,7 @@ class GetHistoryCandlesCommand(OkxQueryCommand[list[Candle]]):
             "limit": str(self._limit),
         }
 
-        if self._before:
-            params["before"] = str(int(self._before.timestamp() * 1000))
-
-        if self._after:
-            params["after"] = str(int(self._after.timestamp() * 1000))
+        params |= time_range(before=self._before, after=self._after)
 
         data = await client.get_data("/api/v5/market/history-candles", params=params)
         time_delta = timedelta(seconds=self._bar.seconds)
