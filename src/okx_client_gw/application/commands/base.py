@@ -7,10 +7,25 @@ Each command represents a single API operation with typed input/output.
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+from datetime import datetime
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from okx_client_gw.ports.http_client import OkxHttpClientProtocol
+
+
+def time_range(*, before: datetime | None, after: datetime | None) -> dict[str, str]:
+    """OKX paging parameters for records in [after, before).
+
+    OKX names them the other way round: its `after` returns records earlier than the time given, and its `before`
+    returns newer ones. Both leave out a record at exactly that time.
+    """
+    params = {}
+    if before:
+        params["after"] = str(int(before.timestamp() * 1000))
+    if after:
+        params["before"] = str(int(after.timestamp() * 1000) - 1)
+    return params
 
 
 class OkxCommand[T](ABC):

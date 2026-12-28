@@ -7,7 +7,7 @@ and convenience methods. Uses dependency injection for the HTTP client.
 from __future__ import annotations
 
 from collections.abc import AsyncIterator
-from datetime import datetime
+from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING
 
 from okx_client_gw.application.commands.market_commands import (
@@ -27,6 +27,9 @@ from okx_client_gw.domain.models.trade import Trade
 
 if TYPE_CHECKING:
     from okx_client_gw.ports.http_client import OkxHttpClientProtocol
+
+# OKX's /market/candles serves only about this many of the latest candles.
+RECENT_CANDLES = 1440
 
 
 class MarketDataService:
@@ -138,7 +141,7 @@ class MarketDataService:
             inst_id: Instrument ID
             bar: Candlestick granularity
             start_date: Start of date range (inclusive)
-            end_date: End of date range (inclusive)
+            end_date: End of date range (exclusive)
             limit: Maximum total candles to fetch (None = unlimited)
 
         Returns:
@@ -179,47 +182,17 @@ class MarketDataService:
             inst_id: Instrument ID
             bar: Candlestick granularity
             start_date: Start of date range (inclusive)
-            end_date: End of date range (inclusive)
+            end_date: End of date range (exclusive)
 
         Yields:
             Candle objects (newest first due to OKX API ordering)
         """
-        start_date, end_date = as_utc(start_date), as_utc(end_date)
-        before = end_date
-        seen_timestamps: set[datetime] = set()
-
-        while True:
-            cmd = GetCandlesCommand(
-                inst_id,
-                bar,
-                before=before,
-                after=start_date,
-                limit=GetCandlesCommand.MAX_LIMIT,
-            )
-            batch = await cmd.invoke(self._client)
-
-            if not batch:
-                break
-
-            for candle in batch:
-                # Deduplicate in case of overlapping results
-                if candle.timestamp not in seen_timestamps:
-                    seen_timestamps.add(candle.timestamp)
-                    yield candle
-
-            # Get oldest candle timestamp for next page
-            oldest = min(c.timestamp for c in batch)
-
-            # Stop if we've reached start_date
-            if start_date and oldest <= start_date:
-                break
-
-            # Stop if no more data
-            if len(batch) < GetCandlesCommand.MAX_LIMIT:
-                break
-
-            # Set before to oldest timestamp for next page
-            before = oldest
+        start_date = as_utc(start_date)
+        recent_from = datetime.now(UTC) - RECENT_CANDLES * timedelta(seconds=bar.seconds)
+        # The recent endpoint silently leaves out older candles, so a range that starts earlier needs the other one.
+        command = GetHistoryCandlesCommand if start_date and start_date < recent_from else GetCandlesCommand
+        async for candle in self._pages(command, inst_id, bar, start_date, as_utc(end_date)):
+            yield candle
 
     async def stream_history_candles(
         self,
@@ -243,34 +216,29 @@ class MarketDataService:
         Yields:
             Candle objects (newest first)
         """
-        start_date, end_date = as_utc(start_date), as_utc(end_date)
+        async for candle in self._pages(
+            GetHistoryCandlesCommand, inst_id, bar, as_utc(start_date), as_utc(end_date)
+        ):
+            yield candle
+
+    async def _pages(
+        self,
+        command: type[GetCandlesCommand] | type[GetHistoryCandlesCommand],
+        inst_id: str,
+        bar: Bar,
+        start_date: datetime | None,
+        end_date: datetime | None,
+    ) -> AsyncIterator[Candle]:
+        """Page backwards from end_date to start_date, newest first."""
         before = end_date
-        seen_timestamps: set[datetime] = set()
-
         while True:
-            cmd = GetHistoryCandlesCommand(
-                inst_id,
-                bar,
-                before=before,
-                after=start_date,
-                limit=GetHistoryCandlesCommand.MAX_LIMIT,
-            )
-            batch = await cmd.invoke(self._client)
-
-            if not batch:
-                break
-
+            batch = await command(
+                inst_id, bar, before=before, after=start_date, limit=command.MAX_LIMIT
+            ).invoke(self._client)
             for candle in batch:
-                if candle.timestamp not in seen_timestamps:
-                    seen_timestamps.add(candle.timestamp)
-                    yield candle
-
-            oldest = min(c.timestamp for c in batch)
-
-            if start_date and oldest <= start_date:
-                break
-
-            if len(batch) < GetHistoryCandlesCommand.MAX_LIMIT:
-                break
-
-            before = oldest
+                yield candle
+            if len(batch) < command.MAX_LIMIT:
+                return
+            before = min(c.timestamp for c in batch)
+            if start_date and before <= start_date:
+                return

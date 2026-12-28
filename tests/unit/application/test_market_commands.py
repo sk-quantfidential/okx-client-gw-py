@@ -222,8 +222,9 @@ class TestGetCandlesCommand:
         assert params["instId"] == "BTC-USDT"
         assert params["bar"] == "1H"
         assert params["limit"] == "50"
-        assert "before" in params
-        assert "after" in params
+        # OKX's `after` means "earlier than" and its `before` "newer than", both exclusive.
+        assert params["after"] == str(int(before_time.timestamp() * 1000))
+        assert params["before"] == str(int(after_time.timestamp() * 1000) - 1)
 
     def test_get_candles_validation_limit_too_high(self) -> None:
         """Test validation error for limit > 300."""

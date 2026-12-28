@@ -16,7 +16,7 @@ from typing import TYPE_CHECKING
 
 from pydantic import BaseModel, Field
 
-from okx_client_gw.application.commands.base import OkxQueryCommand
+from okx_client_gw.application.commands.base import OkxQueryCommand, time_range
 
 if TYPE_CHECKING:
     from okx_client_gw.ports.http_client import OkxHttpClientProtocol
@@ -328,8 +328,8 @@ class GetFundingRateHistoryCommand(OkxQueryCommand[list[FundingRate]]):
 
         Args:
             inst_id: Perpetual swap instrument ID
-            before: Return rates before this time
-            after: Return rates after this time
+            before: Return rates before this time (exclusive)
+            after: Return rates from this time (inclusive)
             limit: Maximum rates to return (max 100)
         """
         self._inst_id = inst_id
@@ -350,10 +350,7 @@ class GetFundingRateHistoryCommand(OkxQueryCommand[list[FundingRate]]):
             "instId": self._inst_id,
             "limit": str(self._limit),
         }
-        if self._before:
-            params["before"] = str(int(self._before.timestamp() * 1000))
-        if self._after:
-            params["after"] = str(int(self._after.timestamp() * 1000))
+        params |= time_range(before=self._before, after=self._after)
 
         data = await client.get_data(
             "/api/v5/public/funding-rate-history",
