@@ -52,7 +52,7 @@ class Bar(str, Enum):
     M1_MONTH = "1M"
 
     @classmethod
-    def from_seconds(cls, seconds: int) -> "Bar":
+    def from_seconds(cls, seconds: int) -> Bar:
         """Get Bar enum from seconds.
 
         Args:
@@ -138,7 +138,7 @@ class ChannelType(str, Enum):
     CANDLE_1M_UTC = "candle1Mutc"
 
     @classmethod
-    def candle_channel(cls, bar: Bar) -> "ChannelType":
+    def candle_channel(cls, bar: Bar) -> ChannelType:
         """Get the candle channel for a given bar granularity."""
         mapping = {
             Bar.M1: cls.CANDLE_1M,

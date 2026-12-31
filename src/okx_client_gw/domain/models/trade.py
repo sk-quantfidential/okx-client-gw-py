@@ -32,7 +32,7 @@ class Trade(BaseModel):
     model_config = {"frozen": True}
 
     @classmethod
-    def from_okx_dict(cls, data: dict) -> "Trade":
+    def from_okx_dict(cls, data: dict) -> Trade:
         """Create a Trade from OKX API dict response.
 
         Args:

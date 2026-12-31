@@ -60,7 +60,7 @@ class Instrument(BaseModel):
     model_config = {"frozen": True}
 
     @classmethod
-    def from_okx_dict(cls, data: dict) -> "Instrument":
+    def from_okx_dict(cls, data: dict) -> Instrument:
         """Create an Instrument from OKX API dict response.
 
         Args:

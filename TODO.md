@@ -8,7 +8,7 @@ Async Python client for OKX Exchange API, built on the generic `client-gw-core` 
 
 **Core Principles:**
 
-- Async-first architecture (Python 3.13+)
+- Async-first architecture (Python 3.14.11+)
 - Built on `client-gw-core` generic HTTP/WebSocket clients
 - Clean Architecture (domain/application/ports/adapters/presentation/core)
 - Production-ready for market data streaming

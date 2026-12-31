@@ -31,7 +31,7 @@ class OkxApiError(OkxError):
         super().__init__(f"OKX API Error [{code}]: {msg}")
 
     @classmethod
-    def from_response(cls, response: dict) -> "OkxApiError":
+    def from_response(cls, response: dict) -> OkxApiError:
         """Create an OkxApiError from an OKX API response dict."""
         return cls(
             code=response.get("code", "unknown"),

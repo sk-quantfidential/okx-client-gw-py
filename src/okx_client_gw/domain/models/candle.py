@@ -41,7 +41,7 @@ class Candle(BaseModel):
     model_config = {"frozen": True}
 
     @classmethod
-    def from_okx_array(cls, data: list[str], time_delta: timedelta) -> "Candle":
+    def from_okx_array(cls, data: list[str], time_delta: timedelta) -> Candle:
         """Create a Candle from OKX API array response.
 
         Args:
