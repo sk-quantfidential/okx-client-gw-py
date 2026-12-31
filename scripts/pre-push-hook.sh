@@ -49,11 +49,14 @@ echo -e "${YELLOW}[2/6] Checking branch name convention...${NC}"
 
 # Valid branch types: feature, fix, docs, style, refactor, test, chore, ci
 BRANCH_REGEX="^(feature|fix|docs|style|refactor|test|chore|ci)/epic-[A-Z]{3}-[0-9]{4}-.+"
+# Claude project threads: the name is given to the thread, so it has no type or epic
+CLAUDE_BRANCH_REGEX="^claude/project-thread-[a-z0-9]+$"
 
-if ! [[ "$CURRENT_BRANCH" =~ $BRANCH_REGEX ]]; then
+if ! [[ "$CURRENT_BRANCH" =~ $BRANCH_REGEX ]] && ! [[ "$CURRENT_BRANCH" =~ $CLAUDE_BRANCH_REGEX ]]; then
   echo -e "${RED}❌ ERROR: Branch name doesn't follow convention${NC}"
   echo ""
   echo "Expected format: type/epic-XXX-9999-milestone-behavior"
+  echo "            or: claude/project-thread-<id>"
   echo "Valid types: feature, fix, docs, style, refactor, test, chore, ci"
   echo ""
   echo "Examples:"

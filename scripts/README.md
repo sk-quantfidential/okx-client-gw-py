@@ -75,6 +75,8 @@ bash scripts/install-git-hooks.sh
    # Change {3} to {2,4} for 2-4 letter codes
    ```
 
+   Claude project threads (`claude/project-thread-<id>`) are accepted too.
+
 2. **PR Documentation Location**: Change where PR docs are stored
 
    ```bash

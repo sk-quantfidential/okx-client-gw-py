@@ -105,7 +105,10 @@ else
           ci) PR_PREFIX="ci" ;;
           *) PR_PREFIX="$BRANCH_TYPE" ;;
         esac
-      
+
+    elif [[ "$CURRENT_BRANCH" =~ ^claude/project-thread-[a-z0-9]+$ ]]; then
+        # Claude project thread: the name has no type or epic
+        echo -e "${GREEN}✅ Claude project thread branch: ${CURRENT_BRANCH}${NC}"
     else
         echo -e "${YELLOW}⚠️  Branch doesn't follow epic naming convention - PR check skipped${NC}"
         echo -e "${BLUE}   Expected: type/epic-XXX-9999-milestone-behavior${NC}"
