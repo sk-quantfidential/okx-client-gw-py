@@ -28,7 +28,7 @@ class OrderBookLevel(BaseModel):
     model_config = {"frozen": True}
 
     @classmethod
-    def from_okx_array(cls, data: list[str]) -> "OrderBookLevel":
+    def from_okx_array(cls, data: list[str]) -> OrderBookLevel:
         """Create an OrderBookLevel from OKX API array.
 
         Args:
@@ -76,7 +76,7 @@ class OrderBook(BaseModel):
     model_config = {"frozen": True}
 
     @classmethod
-    def from_okx_dict(cls, data: dict, inst_id: str | None = None) -> "OrderBook":
+    def from_okx_dict(cls, data: dict, inst_id: str | None = None) -> OrderBook:
         """Create an OrderBook from OKX API dict response.
 
         Args:

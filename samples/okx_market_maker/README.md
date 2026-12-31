@@ -200,7 +200,7 @@ class MyStrategy(BaseStrategy):
 
 ## Requirements
 
-- Python 3.11+
+- Python 3.14.11+
 - `okx-client-gw` library (parent package)
 - `pydantic-settings` for configuration
 - `pyyaml` for YAML config support

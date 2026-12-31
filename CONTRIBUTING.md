@@ -6,7 +6,7 @@ Thank you for your interest in contributing to the OKX Client Gateway!
 
 ### Prerequisites
 
-- Python 3.13+
+- Python 3.14.11+
 - Conda (recommended) or virtualenv
 - Git
 
@@ -18,8 +18,8 @@ git clone <repository-url>
 cd okx-client-gw-py
 
 # Create conda environment
-conda create -n py313_financial_data python=3.13
-conda activate py313_financial_data
+conda create -n py314_financial_data "python>=3.14.11,<3.15"
+conda activate py314_financial_data
 
 # Install dependencies
 pip install -e ".[dev,cli]"
@@ -34,7 +34,7 @@ This project uses:
 
 - **ruff** for linting and formatting
 - **Line length**: 100 characters
-- **Python version**: 3.13+
+- **Python version**: 3.14.11+
 
 ### Running Linters
 

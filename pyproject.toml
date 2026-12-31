@@ -7,7 +7,7 @@ name = "okx-client-gw"
 version = "0.1.0"
 description = "Async HTTP/WebSocket client gateway for OKX Exchange"
 readme = "README.md"
-requires-python = ">= 3.13"
+requires-python = ">=3.14.11"
 authors = [
     {name = "Stuart Kingham", email = "stuart.kingham@quantfidential.com"},
 ]
@@ -48,7 +48,7 @@ python_functions = ["test_*"]
 
 [tool.ruff]
 line-length = 100
-target-version = "py313"
+target-version = "py314"
 
 [tool.ruff.lint]
 select = [
