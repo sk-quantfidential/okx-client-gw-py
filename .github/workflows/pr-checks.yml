@@ -34,10 +34,19 @@ env:
   # Claude project threads: the name is given to the thread, so it has no type or epic
   CLAUDE_BRANCH_REGEX: '^claude/project-thread-[a-z0-9]+$'
 
+permissions:
+  contents: read
+
 jobs:
   validate-pr:
     name: 'Validate PR Title and Branch'
     runs-on: ubuntu-latest
+    # Text a pull request's author controls. Read it from these variables; never paste it
+    # into a script with an expression, because the shell would run any command inside it.
+    env:
+      BRANCH_NAME: ${{ github.head_ref }}
+      PR_TITLE: ${{ github.event.pull_request.title }}
+      PR_AUTHOR: ${{ github.event.pull_request.user.login }}
 
     steps:
     - name: Checkout code
@@ -47,8 +56,6 @@ jobs:
       run: |
         echo "🔍 Validating branch name..."
 
-        # Get branch name from PR
-        BRANCH_NAME="${{ github.head_ref }}"
         echo "Branch: $BRANCH_NAME"
 
         # CUSTOMIZE: Adjust regex pattern if needed
@@ -79,12 +86,9 @@ jobs:
       run: |
         echo "🔍 Validating PR title..."
 
-        # Get PR title
-        PR_TITLE="${{ github.event.pull_request.title }}"
         echo "PR Title: $PR_TITLE"
 
         # Extract branch info
-        BRANCH_NAME="${{ github.head_ref }}"
         BRANCH_TYPE=$(echo "$BRANCH_NAME" | cut -d'/' -f1)
         EPIC_INFO=$(echo "$BRANCH_NAME" | grep -oE "epic-[A-Z]{2,4}-[0-9]{${{ env.EPIC_DIGITS }}}" || echo "")
 
@@ -140,7 +144,6 @@ jobs:
 
     - name: Check PR title length
       run: |
-        PR_TITLE="${{ github.event.pull_request.title }}"
         TITLE_LENGTH=${#PR_TITLE}
 
         echo "PR title length: $TITLE_LENGTH characters"
@@ -161,7 +164,6 @@ jobs:
       run: |
         echo "🔍 Checking for PR documentation..."
 
-        BRANCH_NAME="${{ github.head_ref }}"
         BRANCH_FILENAME=$(echo "$BRANCH_NAME" | sed 's/\//-/g')
 
         # Check if docs/prs/ directory exists
@@ -203,9 +205,9 @@ jobs:
         echo "✅ PR Validation Complete"
         echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
         echo ""
-        echo "Branch: ${{ github.head_ref }}"
-        echo "PR: ${{ github.event.pull_request.title }}"
-        echo "Author: ${{ github.event.pull_request.user.login }}"
+        echo "Branch: $BRANCH_NAME"
+        echo "PR: $PR_TITLE"
+        echo "Author: $PR_AUTHOR"
         echo ""
 
 # CUSTOMIZATION NOTES:
