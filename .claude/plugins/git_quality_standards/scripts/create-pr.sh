@@ -45,7 +45,7 @@ fi
 echo -e "${BLUE}Current branch: ${BRANCH}${NC}"
 
 # Check branch naming convention
-if ! [[ "$BRANCH" =~ ^(feature|fix|docs|style|refactor|test|chore|ci)/epic-[A-Z]{3}-[0-9]{4}-.+ ]]; then
+if ! [[ "$BRANCH" =~ ^(feature|fix|docs|style|refactor|test|chore|ci)/epic-[A-Z]{3}-[0-9]{4}-.+ ]] && ! [[ "$BRANCH" =~ ^claude/project-thread-[a-z0-9]+$ ]]; then
   echo -e "${YELLOW}⚠️  Warning: Branch name doesn't follow convention${NC}"
   echo "Expected: type/epic-XXX-9999-milestone-behavior"
   echo ""

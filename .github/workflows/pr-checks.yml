@@ -31,6 +31,9 @@ env:
   # Common types: feature, fix, docs, style, refactor, test, chore, ci
   ALLOWED_TYPES: 'feature|fix|docs|style|refactor|test|chore|ci'
 
+  # Claude project threads: the name is given to the thread, so it has no type or epic
+  CLAUDE_BRANCH_REGEX: '^claude/project-thread-[a-z0-9]+$'
+
 jobs:
   validate-pr:
     name: 'Validate PR Title and Branch'
@@ -53,10 +56,11 @@ jobs:
         # {2,4} allows 2-4 letter project codes
         BRANCH_REGEX="^(${{ env.ALLOWED_TYPES }})/epic-[A-Z]{2,4}-[0-9]{${{ env.EPIC_DIGITS }}}-.+"
 
-        if [[ ! "$BRANCH_NAME" =~ $BRANCH_REGEX ]]; then
+        if [[ ! "$BRANCH_NAME" =~ $BRANCH_REGEX ]] && [[ ! "$BRANCH_NAME" =~ $CLAUDE_BRANCH_REGEX ]]; then
           echo "❌ ERROR: Branch name doesn't follow convention"
           echo ""
           echo "Expected format: type/epic-XXX-9999-milestone-behavior"
+          echo "            or: claude/project-thread-<id>"
           echo "Valid types: ${{ env.ALLOWED_TYPES }}"
           echo ""
           echo "Examples:"
@@ -103,6 +107,13 @@ jobs:
         # CUSTOMIZE: Adjust PR title pattern if needed
         # Pattern: {prefix}(epic-XXX-9999): description
         PR_REGEX="^${PR_PREFIX}\(${EPIC_INFO}\): .+"
+
+        # A Claude branch has no type or epic to compare with, so check the title's format only
+        if [[ "$BRANCH_NAME" =~ $CLAUDE_BRANCH_REGEX ]]; then
+          PR_PREFIX="type"
+          EPIC_INFO="epic-XXX-9999"
+          PR_REGEX="^(feat|fix|docs|style|refac|test|chore|ci)\(epic-[A-Z]{2,4}-[0-9]{${{ env.EPIC_DIGITS }}}\): .+"
+        fi
 
         if [[ ! "$PR_TITLE" =~ $PR_REGEX ]]; then
           echo "❌ ERROR: PR title doesn't match branch convention"
