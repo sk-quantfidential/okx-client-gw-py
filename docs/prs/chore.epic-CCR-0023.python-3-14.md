@@ -11,8 +11,8 @@ connection's error on another. A check that provokes the fault hit 60 of 60 heal
 - `pyproject.toml` requires Python 3.14.11, and ruff targets 3.14.
 - Nine type hints lose their quotes, which 3.14 no longer needs.
 
-Local environments on 3.13 can no longer install this package. Create `py314_financial_data` from conda-forge; the
-default conda channel stops at 3.14.6.
+Local environments on 3.13 can no longer install this package. Create `py314_financial_data` with Python 3.14.11 or
+later.
 
 ## Testing
 

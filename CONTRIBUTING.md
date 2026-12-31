@@ -18,7 +18,7 @@ git clone <repository-url>
 cd okx-client-gw-py
 
 # Create conda environment
-conda create -c conda-forge -n py314_financial_data "python>=3.14.11,<3.15"
+conda create -n py314_financial_data "python>=3.14.11,<3.15"
 conda activate py314_financial_data
 
 # Install dependencies
